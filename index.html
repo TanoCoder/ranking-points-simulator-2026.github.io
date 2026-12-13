@@ -82,17 +82,27 @@ function sanitizeInput(p_input) {
    }
    
 
-   function getFormulaResult(p_PlayersCount, p_CoefficientPlayersCount, p_coefficient_tournament_tag, p_position ){
-      step_1 = ((p_CoefficientPlayersCount * p_coefficient_tournament_tag) - 10);            
-      max_PlayersCount_2 = Math.max(p_PlayersCount, 2.0);            
-      exp_val_1 = Math.exp(6.0 * ((max_PlayersCount_2 - p_position) / (max_PlayersCount_2 - 1.0)));            
-      exp_val_2 = Math.exp(6.0);               
-      step_2 = (exp_val_1 - 1.0) / (exp_val_2 - 1.0)            
-      formula = step_1 * step_2 + 10;            
-      formula_result = formula.toFixed(2);
-      return formula_result;      
-   }   
-   
+   function getFormulaResult(p_PlayersCount, p_CoefficientPlayersCount, p_coefficient_tournament_tag, p_position){
+	    let max_points = p_CoefficientPlayersCount * p_coefficient_tournament_tag;
+	
+	    // Réduction appliquée par le casino sur les petits fields (<= 30 joueurs)
+	    if (p_PlayersCount <= 15) {
+	        max_points = Math.min(max_points, 200);
+	    } else if (p_PlayersCount <= 25) {
+	        max_points = Math.min(max_points, 215);
+	    } else if (p_PlayersCount <= 30) {
+	        max_points = Math.min(max_points, 230);
+	    }
+	
+	    let step_1 = max_points - 10;
+	    let max_PlayersCount_2 = Math.max(p_PlayersCount, 2.0);
+	    let exp_val_1 = Math.exp(6.0 * ((max_PlayersCount_2 - p_position) / (max_PlayersCount_2 - 1.0)));
+	    let exp_val_2 = Math.exp(6.0);
+	    let step_2 = (exp_val_1 - 1.0) / (exp_val_2 - 1.0);
+	    let formula = step_1 * step_2 + 10;
+	
+	    return formula.toFixed(2);
+   }  
 
    function restart_simulator(){
    
