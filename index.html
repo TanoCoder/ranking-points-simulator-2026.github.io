@@ -244,7 +244,7 @@
 <script>
   function sanitizeInput(p_input) {
     let sanitized_Input = p_input.trim();    
-    sanitized_Input = sanitized_Input.replace(/[^a-zA-Z0-9.- ]/g, '');      
+    sanitized_Input = sanitized_Input.replace(/[^a-zA-Z0-9. -]/g, '');      
     return sanitized_Input;            
   }
 
