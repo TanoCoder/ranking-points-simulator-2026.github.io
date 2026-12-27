@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ranking Points Simulator 2026</title>
+  <style>
+    /* Approche Mobile-First (base pensée pour smartphones) */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: rgb(53, 138, 242);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      padding: 16px;
+      text-align: center;
+      color: white;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      color: rgb(245, 241, 37);
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .form-container {
+      background-color: rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto 24px auto;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px; 
+      border: none;
+      border-radius: 8px;
+      background-color: white;
+      color: #111;
+    }
+
+    /* Style doux, léger et discret pour le texte d'exemple */
+    .input-group input::placeholder {
+      color: #a0aab5;
+      opacity: 0.7;
+      font-weight: 300;
+      font-style: italic;
+    }
+
+    .input-group input:focus, .input-group select:focus {
+      outline: 3px solid rgb(245, 241, 37);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    button {
+      font-weight: bold;
+      font-size: 1.05rem;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 48px;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #btn_calculate {
+      background-color: rgb(245, 241, 37);
+      color: black;
+      flex: 2;
+    }
+
+    #btn_calculate:hover {
+      background-color: rgb(225, 221, 20);
+    }
+
+    #btn_reset {
+      background-color: rgba(255, 255, 255, 0.25);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      flex: 1;
+    }
+
+    #btn_reset:hover {
+      background-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .error-msg {
+      color: #ffe5e5;
+      background-color: rgba(190, 0, 0, 0.8);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 15px;
+      display: none;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .info-summary {
+      font-size: clamp(1.1rem, 4vw, 1.5rem);
+      color: yellow;
+      font-weight: bold;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .gap-summary {
+      font-size: 0.95rem;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    #table-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 1.05rem;
+    }
+
+    th {
+      background-color: rgb(245, 241, 37);
+      color: black;
+      padding: 12px;
+      border: 1px solid #333;
+      font-weight: bold;
+    }
+
+    td {
+      color: black;
+      padding: 10px 16px;
+      border: 1px solid #ccc;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f4f7fb;
+    }
+
+    /* Ajustements pour tablettes et ordinateurs (>= 600px) */
+    @media (min-width: 600px) {
+      body {
+        padding: 32px;
+      }
+      .form-container {
+        padding: 24px;
+      }
+      table {
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Ranking Points Simulator 2026 (Poker Namur)</h1>
+
+  <div class="form-container">
+    <div class="input-group">
+      <label for="input_players">Number of Players Entries (2 - 30 000)</label>
+      <input type="text" inputmode="numeric" id="input_players" maxlength="5" placeholder="Ex: 150">
+    </div>
+
+    <div class="input-group">
+      <label for="input_tag">Tournament Tag Coefficient</label>
+      <select id="input_tag">
+        <option value="1">1 (Standard)</option>
+        <option value="1.2">1.2</option>
+        <option value="1.5">1.5</option>
+        <option value="2">2 (Double)</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label for="input_gap">Gap Points to skip (0 = show all)</label>
+      <select id="input_gap">
+        <option value="0" selected>0 (Show all)</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+      </select>
+    </div>
+
+    <div class="button-group">
+      <button id="btn_calculate">Calculate</button>
+      <button id="btn_reset" type="button">Reset</button>
+    </div>
+
+    <div id="error_box" class="error-msg"></div>
+  </div>
+
+  <div class="info-summary">
+    <p id="nb_entries"></p>
+    <p id="tournament_tag_coefficient"></p>
+  </div>
+
+  <div class="gap-summary">
+    <p id="gap"></p>
+  </div>      
+
+  <div id="table-container"></div>
+
+<script>
+  function sanitizeInput(p_input) {
+    let sanitized_Input = p_input.trim();    
+    sanitized_Input = sanitized_Input.replace(/[^a-zA-Z0-9.-]/g, '');      
+    return sanitized_Input;            
+  }
+
+  function createTable() {   
+    const table = document.createElement("table");
+    table.id = "table-result";
+ 
+    const headers = ["Position", "Points"];
+    const headerRow = document.createElement("tr");
+
+    headers.forEach(text => {
+      const th = document.createElement("th");
+      th.textContent = text;
+      headerRow.appendChild(th);
+    });
+    
+    table.appendChild(headerRow);   
+    return table;   
+  }
+   
+  function createRow(p_table, p_position, p_formula_result) {
+    const row = document.createElement("tr");
+    
+    const cell1 = document.createElement("td");
+    cell1.style.textAlign = "center";                 
+    cell1.textContent = p_position;
+    row.appendChild(cell1);
+
+    const cell2 = document.createElement("td");
+    cell2.style.textAlign = "right";
+    cell2.textContent = p_formula_result;
+    row.appendChild(cell2);       
+
+    p_table.appendChild(row);               
+  }
+
+  function getFormulaResult(p_PlayersCount, p_CoefficientPlayersCount, p_coefficient_tournament_tag, p_position) {
+    let max_points = p_CoefficientPlayersCount * p_coefficient_tournament_tag;
+
+    if (p_PlayersCount <= 15) {
+      max_points = Math.min(max_points, 200);
+    } else if (p_PlayersCount <= 25) {
+      max_points = Math.min(max_points, 215);
+    } else if (p_PlayersCount <= 30) {
+      max_points = Math.min(max_points, 230);
+    }
+
+    let step_1 = max_points - 10;
+    let max_PlayersCount_2 = Math.max(p_PlayersCount, 2.0);
+    let exp_val_1 = Math.exp(6.0 * ((max_PlayersCount_2 - p_position) / (max_PlayersCount_2 - 1.0)));
+    let exp_val_2 = Math.exp(6.0);
+    let step_2 = (exp_val_1 - 1.0) / (exp_val_2 - 1.0);
+    let formula = step_1 * step_2 + 10;
+
+    return formula.toFixed(2);
+  }
+
+  function showError(message) {
+    const errorBox = document.getElementById('error_box');
+    errorBox.textContent = message;
+    errorBox.style.display = 'block';
+  }
+
+  function hideError() {
+    document.getElementById('error_box').style.display = 'none';
+  }
+
+  function reset_simulator() {
+    hideError();
+
+    // Réinitialisation des champs
+    document.getElementById('input_players').value = '';
+    document.getElementById('input_tag').value = '1';
+    document.getElementById('input_gap').value = '0';
+
+    // Effacement des résumés
+    document.getElementById('nb_entries').textContent = '';
+    document.getElementById('tournament_tag_coefficient').textContent = '';
+    document.getElementById('gap').textContent = '';
+
+    // Suppression du tableau s'il existe
+    const tbl = document.getElementById("table-result");
+    if (tbl) tbl.remove();
+
+    // Focus automatique sur le premier champ
+    document.getElementById('input_players').focus();
+  }
+
+  function calculate_simulator() {
+    hideError();
+
+    const regex_digit_only = /^\d+$/;
+    
+    // 1. PlayersCount
+    const rawPlayers = sanitizeInput(document.getElementById('input_players').value);
+    if (!rawPlayers || !regex_digit_only.test(rawPlayers)) {
+      showError("Wrong input type for Players Entries (numbers only).");
+      return;
+    }
+    const PlayersCount = Number(rawPlayers);
+    if (PlayersCount < 2 || PlayersCount > 30000) {
+      showError("Players Entries must be between 2 and 30 000.");
+      return;
+    }
+
+    // 2. TournamentTag (liste déroulante sécurisée)
+    const rawTag = sanitizeInput(document.getElementById('input_tag').value);
+    const coefficient_tournament_tag = Number(rawTag);
+    const list_valid_tag = [1, 1.2, 1.5, 2];
+    if (!list_valid_tag.includes(coefficient_tournament_tag)) {
+      showError("Wrong value! Valid Tournament Tag values are: 1, 1.2, 1.5 or 2.");
+      return;
+    }
+
+    // 3. Gap Points (liste déroulante sécurisée)
+    const rawGap = sanitizeInput(document.getElementById('input_gap').value);
+    if (rawGap === "" || !regex_digit_only.test(rawGap)) {
+      showError("Wrong input type for Gap Points.");
+      return;
+    }
+    const gap_points = Number(rawGap);
+    if (gap_points < 0 || gap_points > 10) {
+      showError("Gap Points must be between 0 and 10.");
+      return;
+    }
+
+    // CoefficientPlayersCount
+    let CoefficientPlayersCount = (
+      PlayersCount <= 47 ? 122.5 :
+      PlayersCount <= 55 ? 130.0 :
+      PlayersCount <= 63 ? 137.5 :
+      PlayersCount <= 71 ? 145.0 :
+      PlayersCount <= 87 ? 152.5 :
+      PlayersCount <= 103 ? 160.0 :
+      PlayersCount <= 111 ? 167.5 :
+      PlayersCount <= 135 ? 175.0 :
+      PlayersCount <= 151 ? 182.5 :
+      PlayersCount <= 175 ? 190.0 :
+      PlayersCount <= 199 ? 197.5 :
+      PlayersCount <= 255 ? 205.0 :
+      PlayersCount <= 311 ? 212.5 :
+      PlayersCount <= 359 ? 220.0 :
+      PlayersCount <= 415 ? 227.5 :
+      PlayersCount <= 471 ? 235.0 :
+      PlayersCount <= 519 ? 242.5 :
+      PlayersCount <= 575 ? 250.0 :
+      PlayersCount <= 631 ? 257.5 :
+      PlayersCount <= 679 ? 265.0 :
+      PlayersCount <= 735 ? 272.5 :
+      PlayersCount <= 791 ? 280.0 :
+      PlayersCount <= 839 ? 287.5 :
+      PlayersCount <= 895 ? 295.0 :
+      PlayersCount <= 951 ? 302.5 :
+      PlayersCount <= 999 ? 310.0 :
+      PlayersCount <= 1055 ? 317.5 :
+      PlayersCount <= 1111 ? 325.0 :
+      PlayersCount <= 1159 ? 332.5 :
+      PlayersCount <= 1215 ? 340.0 :
+      PlayersCount <= 1271 ? 347.5 :
+      PlayersCount <= 1319 ? 355.0 :
+      PlayersCount <= 1375 ? 362.5 :
+      PlayersCount <= 1431 ? 370.0 :
+      PlayersCount <= 1511 ? 377.5 :
+      PlayersCount <= 1600 ? 385.0 :
+      PlayersCount <= 1700 ? 392.5 :
+      PlayersCount <= 1800 ? 400.0 :
+      PlayersCount <= 1900 ? 407.5 :
+      PlayersCount <= 2000 ? 415.0 :
+      PlayersCount <= 2150 ? 422.5 :
+      PlayersCount <= 2300 ? 430.0 :
+      PlayersCount <= 2450 ? 437.5 :
+      PlayersCount <= 2600 ? 445.0 :
+      PlayersCount <= 2750 ? 452.5 :
+      PlayersCount <= 2900 ? 460.0 :
+      PlayersCount <= 3100 ? 467.5 :
+      PlayersCount <= 3300 ? 475.0 :
+      PlayersCount <= 3500 ? 482.5 :
+      PlayersCount <= 3700 ? 490.0 :
+      PlayersCount <= 3900 ? 497.5 :
+      505.0
+    );
+
+    // Affichage des informations récapitulatives
+    document.getElementById('nb_entries').textContent = 'NB Entries: ' + PlayersCount;
+    document.getElementById('tournament_tag_coefficient').textContent = 'Tournament Tag Coefficient: ' + coefficient_tournament_tag;
+    document.getElementById('gap').textContent = '(Gap display Pts not relevant to skip: ' + gap_points + ')';
+          
+    // Suppression de l'ancien tableau s'il existe
+    let tbl = document.getElementById("table-result");
+    if (tbl) tbl.remove();            
+    
+    const table = createTable();   	
+    let last_shown_result_points = 0.0;
+    
+    for (let position = 1; position <= PlayersCount; position++) {        
+      const formula_result = parseFloat(getFormulaResult(PlayersCount, CoefficientPlayersCount, coefficient_tournament_tag, position));      
+      
+      if (position === 1 || position === PlayersCount) {
+        createRow(table, position, formula_result.toFixed(2));
+        last_shown_result_points = formula_result;
+      } else {
+        if ((last_shown_result_points - formula_result) >= gap_points) {
+          createRow(table, position, formula_result.toFixed(2));
+          last_shown_result_points = formula_result;
+        }
+      }                 
+    }
+
+    document.getElementById("table-container").appendChild(table);
+    
+    // Défilement doux vers les résultats sur mobile
+    document.getElementById('nb_entries').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.getElementById('btn_calculate').addEventListener('click', calculate_simulator);
+  document.getElementById('btn_reset').addEventListener('click', reset_simulator);
+
+  document.querySelectorAll('input').forEach(element => {
+    element.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        element.blur();
+        calculate_simulator();
+      }
+    });
+  });
+</script>
+  
+</body>
+</html>
+
