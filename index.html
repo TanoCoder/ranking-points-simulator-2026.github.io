@@ -6,18 +6,38 @@
   <title>Ranking Points Simulator 2026</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* 1. Configuration globale et blocage du décalage (Tous navigateurs) */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh; /* Stabilise le 100% sur Safari iOS face aux barres dynamiques */
+    }
+
     html {
       font-size: 18px;
+      /* Comportement par défaut pour Android / Chrome */
       overscroll-behavior-y: contain;
     }
+
+    @supports (-webkit-overflow-scrolling: touch) {
+      html {
+        /* Correctif strict appliqué UNIQUEMENT sur HTML pour Safari iOS */
+        overscroll-behavior-y: none;
+      }
+    }
+
     body {
       background-color: rgb(53, 138, 242);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       padding: 16px;
       text-align: center;
       color: white;
-      overscroll-behavior-y: contain;
+      /* Sécurité universelle : bloque les dérapages et éléments qui dépassent à droite */
+      overflow-x: hidden;
     }
+
     h1 {
       font-size: clamp(1.75rem, 6vw, 2.75rem);
       color: rgb(245, 241, 37);
@@ -73,7 +93,7 @@
     }
     .info-summary { font-size: clamp(1.25rem, 4.5vw, 1.65rem); color: yellow; font-weight: bold; margin-bottom: 8px; line-height: 1.45; }
     .gap-summary { font-size: 1.05rem; color: white; margin-bottom: 22px; }
-    #table-container { width: 100%; max-width: 520px; margin: 0 auto; overflow-x: auto; }
+    #table-container { width: 100%; max-width: 520px; margin: 0 auto; overflow-x: auto; padding-bottom: 24px; }
     table { width: 100%; border-collapse: collapse; background-color: white; border-radius: 8px; overflow: hidden; font-size: 1.15rem; }
     th { background-color: rgb(245, 241, 37); color: black; padding: 14px; border: 1px solid #333; font-weight: bold; }
     td { color: black; padding: 12px 18px; border: 1px solid #ccc; }
@@ -234,7 +254,7 @@
     if (gapPoints < 0 || gapPoints > 10) {
       return showError("Gap Points must be between 0 and 10.");
     }
-
+    
     document.getElementById('nb_entries').textContent = `NB Entries: ${playersCount}`;
     document.getElementById('tournament_tag_coefficient').textContent = `Tournament Tag Coefficient: ${coeffTag}`;
     document.getElementById('gap').textContent = `(Gap display Pts not relevant to skip: ${gapPoints})`;
@@ -276,14 +296,6 @@
       e.preventDefault();
       this.blur();
       calculateSimulator();
-    }
-  });
-
-  window.addEventListener('beforeunload', function (e) {
-    const hasResults = document.getElementById('table-container').innerHTML !== '';
-    if (hasResults) {
-      e.preventDefault();
-      e.returnValue = '';
     }
   });
 </script>
